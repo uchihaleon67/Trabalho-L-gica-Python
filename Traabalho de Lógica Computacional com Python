@@ -1,0 +1,298 @@
+# Trabalho: Lógica Computacional com Python
+
+#Essa lista tem o objetivo de ser um banco de dados em memória ou estoque de informações;
+#Aqui é onde será guardado cada produto e função deste sistema;
+#Cada posição dessa lista vai armazenar um dicionário, representando um produto;
+banco_dados = []
+#Essa lista armazenará os clientes cadastrados no sistema;
+clientes = []
+#Essa lista armazenará as vendas lançadas no sistema;
+vendas = []
+
+#Função para cadastrar clientes;
+def cadastrar_cliente():
+    nome = input("Nome do cliente: ")
+    telefone = input("Telefone do cliente: ")
+    
+    #Dicionário representando um cliente - pedindo nome e telefone;
+    cliente = {
+        "nome": nome,
+        "telefone": telefone
+    }
+    
+    #Aqui a função adiciona o cliente à lista existente;
+    clientes.append(cliente)
+    print("Cliente cadastrado com sucesso!")
+
+#Essa função coloca todos os clientes cadastrados na lista original criada lá no início do código;
+def listar_clientes():
+    #Caso o usu´´ario não cadastrar nenhum cliente mas quiser consultar a lista, a mensagem de erro aparecerá;
+    if not clientes:
+        print("Nenhum cliente encontrado.")
+        return
+    
+    #O enumerate cria um índice automático para cada cliente cadastrado
+    for indice, cliente in enumerate(clientes):
+        print(f"{indice} - Nome: {cliente['nome']}, Telefone: {cliente['telefone']}")
+
+#Aqui é a função responsável por registrar uma venda - a mais complexa do sistema;
+#Ela inicia verificando se há produtos e clientes cadastrados, já que sem essas duas informações a venda não pode ser lançada;
+def registrar_venda():
+    #Verifica se há produtos cadastrados;
+    if not banco_dados:
+        print("Não há produtos no estoque!")
+        return
+    
+    #Verifica se há clientes cadastrados;
+    if not clientes:
+        print("Não há clientes cadastrados!")
+        return
+    
+    #Aqui a  função mostra os clientes cadastrados;
+    listar_clientes()
+    #Aqui a função obriga o usuário a escolher um cliente pelo índice, ou seja, pelo número que aparece ao lado do nome do cliente, sua posição na lista;
+    try:
+        cliente_indice = int(input("Escolha um cliente: "))
+    except ValueError:
+        print("Digite apenas números!")
+        return
+    
+    #Aqui ocorre a validação do índice do cliente;
+    #Sendo um número inexistente como 0 ou maior que o número de clientes cadastrados, a função retorna uma mensagem de erro;
+    if cliente_indice < 0 or cliente_indice >= len(clientes):
+        print("Cliente não cadastrado!")
+        return
+    
+    #Aqui o sistema mostra os produtos cadastrados no estoque;
+    lista_produtos()
+    #Esse trecho obriiga o usuário a escolher um produto pelo índice, ou seja, pelo número que aparece ao lado do nome do produto, sua posição na lista;
+    try:
+        produto_indice = int(input("Escolha o produto: "))
+    except ValueError:
+        print("Digite apenas números!")
+        return
+    
+    #Aqui a função valida o índice digitado do produto;
+    if produto_indice < 0 or produto_indice >= len(banco_dados):
+        print("Produto não cadastrado!")
+        return
+    #aqui o sistema pede a quantidade vendida do produto escolhido;
+    try:
+        quantidade = int(input("Quantidade vendida: "))
+    except ValueError:
+        print("Digite apenas números!")
+        return
+    
+    #Se a quantidade de prodtuo digitada for menor ou igual a zero, a função retorna uma mensagem de erro;
+    if quantidade <= 0:
+        print("Quantidade inválida!")
+        return
+    
+    produto = banco_dados[produto_indice]
+    
+    #Aqui a função verifica se há estoque suficiente do produto escolhido;
+    #Se a quantidade vendida for maior que a quantidade em estoque, a função retorna uma mensagem de erro;
+    if quantidade > produto["quantidade"]:
+        print("Estoque insuficiente!")
+        return
+    
+    #Esse trecho subtrai a quantidade vendida do estoque;
+    produto["quantidade"] -= quantidade
+    
+    #Esse trecho calcula o valor total da venda: multiplica a quantidade vendida pelo preço do produto;
+    total = quantidade * produto["preco"]
+    
+    #Aqui um dicionário é criado, representando a venda, com todas as informações necessárias;
+    venda = {
+        "cliente": clientes[cliente_indice]["nome"],
+        "produto": produto["nome"],
+        "quantidade": quantidade,
+        "total": total
+    }
+    
+    #Por fim a função registra a venda na lista de vendas lá no início do código;
+    vendas.append(venda)
+    print(f"Venda registrada! Total: R$ {total:.2f}")
+
+#Essa função lista todas as vendas lançadas no sistema;
+#Não havendo vendas registradas, a função retorna uma mensagem de erro;
+def listar_vendas():
+    if not vendas:
+        print("Nenhuma venda registrada!")
+        return
+    #Aqui a função percorre a lista de vendas e exibe as informações de cada venda registrada;
+    for venda in vendas:
+        print(
+            f"Cliente: {venda['cliente']}\n"
+            f"Produto: {venda['produto']}\n"
+            f"Quantidade: {venda['quantidade']}\n"
+            f"Total: R$ {venda['total']:.2f}\n"
+        )
+
+#Função de excluir um produto ou mais que foram adicionados anteriormente;
+#(CRUD - Delete;
+def excluir_produto():
+    lista_produtos()
+    #Esse trecho obriga o usuário a escolher o produto pelo índice, ou seja, pelo número que aparece ao lado do nome do produto, sua posição na lista;
+    try:
+        indice = int(input("Digite o número do produto que deseja excluir: "))
+    except ValueError:
+        print("Digite apenas números!")
+        return
+    
+    #Aqui a função verifica se o índice é válido, caso negativo, retorna a mensagem de erro;
+    if indice < 0 or indice >= len(banco_dados):
+        print("Produto não encontrado")
+        return
+    
+    #Essa linha remove o produto da lista, o indice determina a posição do produto a ser excluído;
+    #Em Python os itens começam a ser contados a partir do 0; aqui é onde determinamos a posição do item; 
+    banco_dados.pop(indice)
+    print("Produto excluído com sucesso")
+
+#Função de atualizar;
+#(CRUD - Update);
+def atualizar_produtos():
+    lista_produtos()
+    #Aqui é pedido o número do produto (posição dentro da lista) que o usuário deseja atualizar;
+    try:
+        indice = int(input("Selecione o produto que quer atualizar: "))
+    except ValueError:
+        print("Digite apenas números!")
+        return
+    
+    #Aqui a função verifica se o índice existe;
+    if indice < 0 or indice >= len(banco_dados):
+        print("Produto não encontrado")
+        return
+    #Aqui a função pede novas informações do mesmo produto;
+    try:
+        novo_preco = float(input("Digite o novo preço: R$ "))
+        nova_quantidade = int(input("Digite a nova quantidade: "))
+    except ValueError:
+        print("Valores inválidos!")
+        return
+    
+    #Aqui a função atualiza os dados do produto;
+    banco_dados[indice]["preco"] = novo_preco
+    banco_dados[indice]["quantidade"] = nova_quantidade
+    print("Produto atualizado com sucesso")
+
+#Função que cria a lista de produtos do sistema;
+#Exibe os detalhes de cada item armazenado na lista de dados;
+#Fornece informações dos produtos do estoque;
+def lista_produtos():
+    #Se a lista estiver vazia, o sistema mostra a mensagem abaixo;
+    if not banco_dados:
+        print("Estoque vazio!")
+        return
+    
+    #A função enumerate cria um número para cada item da lista, que serve para identificação no menu 
+    for indice, produto in enumerate(banco_dados):
+            #O formato abaixo (.2f) é chamado de especificador de formato do número;
+            #Indica que o valor é float(flutuante) e o reduz à duas casas decimais;
+        print(
+            f"{indice} - Produto: {produto['nome']}\n"
+            f"Preço: R$ {produto['preco']:.2f}\n"
+            f"Quantidade: {produto['quantidade']}\n"
+        )
+
+#Função de adicionar produtos
+#(CRUD - Create)
+def adicionar_produto():
+    #Nome do produto a ser adicionado;
+    nome = input("Digite o nome do produto: ")
+    
+    try:
+        preco = float(input("Digite o preço do produto: R$ "))
+        quantidade = int(input("Digite a quantidade em estoque: "))
+    except ValueError:
+        print("Valores inválidos!")
+        return
+    
+    #Esse é um dicionário que representa um produto e suas informações;
+    produto = {
+        "nome": nome,
+        "preco": preco,
+        "quantidade": quantidade
+    }
+    
+    #Aqui a função adiciona o produto ao banco de dados;
+    banco_dados.append(produto)
+    print("Produto adicionado com sucesso!")
+
+#Importação de módulos OS - que é uma biblioteca de funcionalidades (diretórios) do sistema Python;
+#Contém informações para realizar operações específicas do sistema operacional;
+import os
+
+#Essa função o módulo Terminal, utilizando o módulo OS, no caso executando o CLS (Clear) do Windows ou CLEAR do Linux/Mac;
+def limpar_tela():
+    os.system('cls' if os.name == 'nt' else 'clear')
+
+#Essa função para e aguarda a interação do usuário para continuar sua execução;
+#No caso através da tecla ENTER;
+def pausar():
+    input("Digite ENTER para continuar")
+
+#Essa função controla as opções do menu interativo;
+#Direciona o fluxo do programa;
+#Verifica qual opção o usuário escolheu;
+def selecionar_opcao(opcao):
+    if opcao == "1":
+        adicionar_produto()
+    elif opcao == "2":
+        atualizar_produtos()
+    elif opcao == "3":
+        excluir_produto()
+    elif opcao == "4":
+        lista_produtos()
+        pausar()
+    elif opcao == "5":
+        cadastrar_cliente()
+    elif opcao == "6":
+        listar_clientes()
+        pausar()
+    elif opcao == "7":
+        registrar_venda()
+        pausar()
+    elif opcao == "8":
+        listar_vendas()
+        pausar()
+        #A opção 9 encerra o looping;
+    elif opcao == "9":
+        print("Sistema encerrado!")
+        return False
+    #Conitnua o looping para todas as opções do menu;
+    else:
+        print("Opção inválida! Escolha uma opção do menu!")
+    
+    return True
+
+#Funnção de exibbir o menu - é a interface de interação o usuário com o sistema;
+#Segue o Princípio de Responsabilidade Única (SRP) - Cada função tem uma única responsabilidade sendo fácil de testar, modificar, entender e manter;
+def exibir_menu():
+    limpar_tela()
+    print("#### MENU ####")
+    print("1 - Adicionar Produto")
+    print("2 - Atualizar Produto")
+    print("3 - Excluir Produto")
+    print("4 - Visualizar Estoque")
+    print("5 - Cadastrar Cliente")
+    print("6 - Listar Clientes")
+    print("7 - Registrar Venda")
+    print("8 - Listar Vendas")
+    print("9 - Sair do Sistema")
+
+#Função principal do programa;
+#Looping que mantém o programa rodando sem parar, até o usuário escolher encerrá-lo;
+#Aqui as funções só rodam quando chamadas, o controle de fluxo é fácil;
+def iniciar_sistema():
+    while True:
+        exibir_menu()
+        opcao_escolhida = input("Escolha uma das opções: ")
+        continuar = selecionar_opcao(opcao_escolhida)
+        if continuar is False:
+            break
+
+#Chamada da função principal;1
+iniciar_sistema()
